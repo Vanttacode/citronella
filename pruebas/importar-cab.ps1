@@ -7,7 +7,7 @@ $trabajo = Join-Path $env:TEMP 'citronella cab'; New-Item $trabajo -ItemType Dir
 $ddf = @('.Set CabinetNameTemplate=prueba.cab', ".Set DiskDirectoryTemplate=`"$trabajo`"", '.Set Cabinet=on', '.Set Compress=on') + (Get-ChildItem $origen -File | ForEach-Object { "`"$($_.FullName)`"" })
 $ddf | Set-Content "$trabajo\p.ddf" -Encoding ascii
 makecab /F "$trabajo\p.ddf" | Out-Null
-Add-Type -Path $exe
+[void][Reflection.Assembly]::LoadFrom($exe)
 $destino = [Citronella.Nucleo.Importador]::Importar("$trabajo\prueba.cab", "$trabajo\Drivers")
 $a = (Get-ChildItem $origen -File).Count; $b = (Get-ChildItem $destino -File -Recurse).Count
 "Archivos originales: $a, extraídos: $b en $destino"

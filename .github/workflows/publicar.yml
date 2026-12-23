@@ -1,0 +1,90 @@
+name: Publicar versión firmada
+# Etiqueta vX.Y.Z  -> firma oficial y publica la versión.
+# Ejecución manual -> firma con el entorno de prueba de SSL.com, sin publicar.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: publicar-${{ github.ref }}
+jobs:
+  compilar:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: La etiqueta coincide con la versión del programa
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $v = ([xml](Get-Content src/Citronella/Citronella.csproj)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_NAME -ne "v$v") { throw "La etiqueta es $env:GITHUB_REF_NAME y el programa dice $v. Corrige <Version> en Citronella.csproj." }
+      - run: dotnet test pruebas/Citronella.Pruebas -nologo
+      - run: dotnet build src/Citronella -c Release -o dist -nologo
+      - uses: actions/upload-artifact@v4
+        with: { name: sin-firmar, path: dist/Citronella.exe, if-no-files-found: error, retention-days: 1 }
+
+  # Único trabajo que ve las claves: no descarga el código ni ejecuta nada del repositorio.
+  firmar:
+    needs: compilar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ${{ github.ref_type == 'tag' && 'firma' || 'firma-prueba' }}
+    permissions: {}
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: sin-firmar, path: entrada }
+      - name: Comprobar que están las claves
+        env:
+          USUARIO: ${{ secrets.ES_USERNAME }}
+          CLAVE: ${{ secrets.ES_PASSWORD }}
+          TOTP: ${{ secrets.ES_TOTP_SECRET }}
+        run: |
+          for n in USUARIO CLAVE TOTP; do
+            [ -n "${!n}" ] || { echo "::error::Falta una clave de firma ($n). Sigue docs/firma-oficial.md"; exit 1; }
+          done
+      - name: Firmar con SSL.com eSigner
+        uses: SSLcom/esigner-codesign@cf5f6c1d38ad10f47e3ed9aca873f429b1a8d85b # v1.3.2
+        with:
+          command: sign
+          username: ${{ secrets.ES_USERNAME }}
+          password: ${{ secrets.ES_PASSWORD }}
+          credential_id: ${{ secrets.ES_CREDENTIAL_ID }}
+          totp_secret: ${{ secrets.ES_TOTP_SECRET }}
+          program_name: Citronella
+          file_path: ${{ github.workspace }}/entrada/Citronella.exe
+          output_path: ${{ github.workspace }}/firmado
+          environment_name: ${{ github.ref_type == 'tag' && 'PROD' || 'TEST' }}
+          clean_logs: true
+      - uses: actions/upload-artifact@v4
+        with: { name: firmado, path: firmado/Citronella.exe, if-no-files-found: error }
+
+  verificar:
+    needs: firmar
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: firmado }
+      - name: Windows reconoce la firma
+        shell: pwsh
+        run: |
+          $f = Get-AuthenticodeSignature Citronella.exe
+          "Estado: $($f.Status) - $($f.StatusMessage)"
+          "Editor: $($f.SignerCertificate.Subject)"
+          "Vence:  $($f.SignerCertificate.NotAfter)"
+          "Sello:  $($f.TimeStamperCertificate.Subject)"
+          if (-not $f.SignerCertificate) { throw 'El archivo no quedó firmado' }
+          if (-not $f.TimeStamperCertificate) { throw 'Falta el sello de tiempo: la firma dejaría de valer al vencer el certificado' }
+          # El certificado de prueba no es de confianza a propósito.
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $f.Status -ne 'Valid') { throw 'Windows no confía en esta firma' }
+          "$((Get-FileHash Citronella.exe -Algorithm SHA256).Hash.ToLower())  Citronella.exe" | Set-Content Citronella.exe.sha256
+      - name: Publicar
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME Citronella.exe Citronella.exe.sha256 --repo $env:GITHUB_REPOSITORY --title "Citronella $env:GITHUB_REF_NAME" --generate-notes --verify-tag

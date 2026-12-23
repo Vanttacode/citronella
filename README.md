@@ -47,4 +47,4 @@ dotnet build src/Citronella -c Release -o dist
 
 En cada subida, GitHub Actions compila en Windows, abre la ventana e instala un driver real en un dispositivo de prueba.
 
-`herramientas/firmar.sh` firma el resultado con un certificado `.pfx`. Los certificados y claves nunca se guardan en el repositorio.
+Para publicar una versión con firma oficial, sigue [docs/firma-oficial.md](docs/firma-oficial.md). `herramientas/firmar.sh` queda para firmas provisionales con un `.pfx` propio. Los certificados y claves nunca se guardan en el repositorio.

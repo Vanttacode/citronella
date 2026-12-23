@@ -46,7 +46,17 @@ namespace Citronella.Nucleo
 
         async Task<InformeDescarga> Descargar(List<KeyValuePair<Dispositivo, SistemaInfo[]>> lista, Action<string, int, int> progreso, CancellationToken ct)
         {
-            var informe = new InformeDescarga(); int seguidos = 0;
+            var informe = new InformeDescarga();
+            var faltan = await Pasada(lista, informe, progreso, ct).ConfigureAwait(false);
+            // Con muchas consultas seguidas el catálogo llega a contestar "sin resultados" por error: se confirma antes de darlo por inexistente.
+            if (faltan.Count > 0) { await Task.Delay(TimeSpan.FromSeconds(10), ct).ConfigureAwait(false); faltan = await Pasada(faltan, informe, progreso, ct).ConfigureAwait(false); }
+            foreach (var f in faltan) { informe.SinDriver.Add(f.Key.Nombre); _registro.Escribir("El catálogo no tiene driver para " + f.Key.Nombre); }
+            return informe;
+        }
+
+        async Task<List<KeyValuePair<Dispositivo, SistemaInfo[]>>> Pasada(List<KeyValuePair<Dispositivo, SistemaInfo[]>> lista, InformeDescarga informe, Action<string, int, int> progreso, CancellationToken ct)
+        {
+            var faltan = new List<KeyValuePair<Dispositivo, SistemaInfo[]>>(); int seguidos = 0;
             for (int i = 0; i < lista.Count; i++)
             {
                 var d = lista[i].Key; bool alguno = false;
@@ -73,9 +83,9 @@ namespace Citronella.Nucleo
                         if (++seguidos >= 4) throw new IOException("Cuatro descargas seguidas fallaron. Último error: " + (e.InnerException ?? e).Message, e);
                     }
                 }
-                if (!alguno) { informe.SinDriver.Add(d.Nombre); _registro.Escribir("El catálogo no tiene driver para " + d.Nombre); }
+                if (!alguno) faltan.Add(lista[i]);
             }
-            return informe;
+            return faltan;
         }
     }
 }

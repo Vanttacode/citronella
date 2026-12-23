@@ -37,11 +37,11 @@ namespace Citronella.Nucleo
 
         public async Task<List<ResultadoCatalogo>> Buscar(string texto, CancellationToken ct)
         {
-            return LeerResultados(await Pagina(() => new HttpRequestMessage(HttpMethod.Get, Sitio + "Search.aspx?q=" + Uri.EscapeDataString(texto)), ct).ConfigureAwait(false));
+            return LeerResultados(await Pagina(() => new HttpRequestMessage(HttpMethod.Get, Sitio + "Search.aspx?q=" + Uri.EscapeDataString(texto)), "_R0\"|noResultText", ct).ConfigureAwait(false));
         }
 
-        /// <summary>El catálogo a veces se queda mudo: 30 segundos por intento y hasta tres intentos.</summary>
-        async Task<string> Pagina(Func<HttpRequestMessage> pedido, CancellationToken ct)
+        /// <summary>El catálogo a veces calla o devuelve una página de error con código 200: se exige una marca conocida y se reintenta.</summary>
+        async Task<string> Pagina(Func<HttpRequestMessage> pedido, string marca, CancellationToken ct)
         {
             for (int i = 1; ; i++)
                 using (var limite = CancellationTokenSource.CreateLinkedTokenSource(ct))
@@ -50,11 +50,16 @@ namespace Citronella.Nucleo
                     try
                     {
                         using (var r = await _http.SendAsync(pedido(), limite.Token).ConfigureAwait(false))
-                        { r.EnsureSuccessStatusCode(); return await r.Content.ReadAsStringAsync().ConfigureAwait(false); }
+                        {
+                            r.EnsureSuccessStatusCode();
+                            var html = await r.Content.ReadAsStringAsync().ConfigureAwait(false);
+                            if (!Regex.IsMatch(html, marca)) throw new IOException("El catálogo de Microsoft devolvió una página de error.");
+                            return html;
+                        }
                     }
-                    catch (Exception e) when (i < 3 && !ct.IsCancellationRequested && (e is HttpRequestException || e is OperationCanceledException)) { }
+                    catch (Exception e) when (i < 3 && !ct.IsCancellationRequested && (e is HttpRequestException || e is IOException || e is OperationCanceledException)) { }
                     catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException("El catálogo de Microsoft no respondió."); }
-                    await Task.Delay(TimeSpan.FromSeconds(2 * i), ct).ConfigureAwait(false);
+                    await Task.Delay(TimeSpan.FromSeconds(4 * i), ct).ConfigureAwait(false);
                 }
         }
 
@@ -106,7 +111,7 @@ namespace Citronella.Nucleo
                 {
                     // La ficha dice arquitectura e IDs: evita bajar cientos de MB para descartarlos.
                     var lote = lista.Skip(i).Take(FichasALaVez).ToList();
-                    var fichas = await Task.WhenAll(lote.Select(x => Pagina(() => new HttpRequestMessage(HttpMethod.Get, Sitio + "ScopedViewInline.aspx?updateid=" + x.Id), ct))).ConfigureAwait(false);
+                    var fichas = await Task.WhenAll(lote.Select(x => Pagina(() => new HttpRequestMessage(HttpMethod.Get, Sitio + "ScopedViewInline.aspx?updateid=" + x.Id), "archDiv", ct))).ConfigureAwait(false);
                     for (int j = 0; j < lote.Count; j++)
                     {
                         if (!FichaSirve(fichas[j], d, s, false)) { if (d.SoloChip && FichaSirve(fichas[j], d, s, true)) reservas.Add(lote[j]); continue; }
@@ -149,7 +154,7 @@ namespace Citronella.Nucleo
             LeerArchivos(await Pagina(() => new HttpRequestMessage(HttpMethod.Post, Sitio + "DownloadDialog.aspx")
             {
                 Content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("updateIDs", "[{\"size\":0,\"languages\":\"\",\"uidInfo\":\"" + x.Id + "\",\"updateID\":\"" + x.Id + "\"}]") })
-            }, ct).ConfigureAwait(false));
+            }, "downloadInformation", ct).ConfigureAwait(false));
 
         static bool SirvePara(string productos, SistemaInfo s) =>
             productos.IndexOf(s.TipoProducto == 1 ? "Windows 10" : "Server", StringComparison.OrdinalIgnoreCase) >= 0 ||

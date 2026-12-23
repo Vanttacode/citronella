@@ -20,6 +20,8 @@ public static class Raiz {
     var b = Encoding.Unicode.GetBytes(hwid + "\0\0");
     V(SetupDiSetDeviceRegistryPropertyW(s, ref i, 1, b, b.Length));
     V(SetupDiCallClassInstaller(0x19, s, ref i));
+    // CONFIGFLAG_FAILEDINSTALL: la marca que Windows pone cuando no encuentra driver (código 28).
+    V(SetupDiSetDeviceRegistryPropertyW(s, ref i, 0x0A, BitConverter.GetBytes(0x40), 4));
   }
 }
 '@
@@ -38,6 +40,7 @@ $oem = (Get-WindowsDriver -Online | Where-Object { $_.OriginalFileName -like '*\
 "Quitando $oem"; pnputil /delete-driver $oem /uninstall /force
 # Sin clase, como cualquier hardware que Windows todavía no reconoce.
 [Raiz]::Crear('CITRONELLA', $hwid, '00000000-0000-0000-0000-000000000000')
+pnputil /restart-device "ROOT\CITRONELLA\0000"
 pnputil /scan-devices
 $ver = { Get-CimInstance Win32_PnPEntity | Where-Object { $_.HardwareID -contains $hwid } | Select-Object Name, DeviceID, ConfigManagerErrorCode, Service }
 for ($i = 0; $i -lt 10; $i++) { $antes = & $ver; if ($antes.ConfigManagerErrorCode) { break }; Start-Sleep 3 }

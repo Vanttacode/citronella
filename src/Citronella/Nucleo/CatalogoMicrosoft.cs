@@ -14,13 +14,15 @@ namespace Citronella.Nucleo
 {
     public sealed class ResultadoCatalogo { public string Id = "", Titulo = "", Productos = "", Clasificacion = ""; public DateTime Fecha; public Version Version = new Version(0, 0); }
 
+    public sealed class ArchivoCatalogo { public string Url = "", Sha256 = ""; }
+
     public sealed class Descarga { public string Titulo; public bool Nuevo; }
 
     /// <summary>Descarga drivers firmados desde el Catálogo de Microsoft Update.</summary>
     public sealed class CatalogoMicrosoft : IDisposable
     {
         const string Sitio = "https://www.catalog.update.microsoft.com/";
-        const int IntentosPorDispositivo = 4;
+        const int IntentosPorDispositivo = 3, FichasPorDispositivo = 8;
         readonly HttpClient _http; readonly string _destino; readonly Action<string, string> _expandir;
 
         public CatalogoMicrosoft(string carpetaDrivers, Action<string, string> expandirCab = null)
@@ -34,11 +36,25 @@ namespace Citronella.Nucleo
 
         public async Task<List<ResultadoCatalogo>> Buscar(string texto, CancellationToken ct)
         {
-            using (var r = await _http.GetAsync(Sitio + "Search.aspx?q=" + Uri.EscapeDataString(texto), ct).ConfigureAwait(false))
-            {
-                r.EnsureSuccessStatusCode();
-                return LeerResultados(await r.Content.ReadAsStringAsync().ConfigureAwait(false));
-            }
+            return LeerResultados(await Pagina(() => new HttpRequestMessage(HttpMethod.Get, Sitio + "Search.aspx?q=" + Uri.EscapeDataString(texto)), ct).ConfigureAwait(false));
+        }
+
+        /// <summary>El catálogo a veces se queda mudo: 30 segundos por intento y hasta tres intentos.</summary>
+        async Task<string> Pagina(Func<HttpRequestMessage> pedido, CancellationToken ct)
+        {
+            for (int i = 1; ; i++)
+                using (var limite = CancellationTokenSource.CreateLinkedTokenSource(ct))
+                {
+                    limite.CancelAfter(TimeSpan.FromSeconds(30));
+                    try
+                    {
+                        using (var r = await _http.SendAsync(pedido(), limite.Token).ConfigureAwait(false))
+                        { r.EnsureSuccessStatusCode(); return await r.Content.ReadAsStringAsync().ConfigureAwait(false); }
+                    }
+                    catch (Exception e) when (i < 3 && !ct.IsCancellationRequested && (e is HttpRequestException || e is OperationCanceledException)) { }
+                    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { throw new TimeoutException("El catálogo de Microsoft no respondió."); }
+                    await Task.Delay(TimeSpan.FromSeconds(2 * i), ct).ConfigureAwait(false);
+                }
         }
 
         public static List<ResultadoCatalogo> LeerResultados(string html)
@@ -55,8 +71,17 @@ namespace Citronella.Nucleo
             return r;
         }
 
-        public static List<string> LeerUrls(string html) =>
-            Regex.Matches(html, @"\.url\s*=\s*['""](https?://[^'""]+)['""]").Cast<Match>().Select(m => m.Groups[1].Value).Distinct().ToList();
+        public static List<ArchivoCatalogo> LeerArchivos(string html)
+        {
+            var r = new Dictionary<string, ArchivoCatalogo>();
+            foreach (Match m in Regex.Matches(html, @"files\[(\d+)\]\.(url|sha256)\s*=\s*'([^']*)'"))
+            {
+                ArchivoCatalogo a;
+                if (!r.TryGetValue(m.Groups[1].Value, out a)) r[m.Groups[1].Value] = a = new ArchivoCatalogo();
+                if (m.Groups[2].Value == "url") a.Url = Regex.Replace(m.Groups[3].Value, "^http:", "https:"); else a.Sha256 = m.Groups[3].Value;
+            }
+            return r.Values.Where(a => a.Url.EndsWith(".cab", StringComparison.OrdinalIgnoreCase)).ToList();
+        }
 
         /// <summary>IDs útiles para buscar: que nombren el dispositivo, sin revisión ni clase genérica.</summary>
         public static List<string> Consultas(Dispositivo d) => d.HardwareIds.Concat(d.CompatibleIds)
@@ -64,82 +89,121 @@ namespace Citronella.Nucleo
             .Distinct(StringComparer.OrdinalIgnoreCase).Take(4).ToList();
 
         readonly List<PaqueteInf> _sesion = new List<PaqueteInf>();
-        public bool CubiertoEnEstaSesion(Dispositivo d, SistemaInfo s) => Sirve(_sesion, d, s);
+        public bool CubiertoEnEstaSesion(Dispositivo d, SistemaInfo s) => Sirve(_sesion, d, s, false);
 
         /// <summary>Baja el driver más nuevo que de verdad sirve para el dispositivo; null si no hay.</summary>
         public async Task<Descarga> DescargarMejor(Dispositivo d, SistemaInfo s, Action<string> progreso, CancellationToken ct)
         {
+            // El mismo paquete se publica una vez por versión de Windows: con probarlo una vez basta.
             var vistos = new HashSet<string>();
-            int intentos = 0;
+            int intentos = 0, fichas = 0;
+            // Variantes hechas para una sola marca: se usan solo si no hay un driver genérico del chip.
+            var reservas = new List<Opcion>();
             foreach (var consulta in Consultas(d))
             {
                 var lista = (await Buscar(consulta, ct).ConfigureAwait(false)).Where(x => SirvePara(x.Productos, s) && x.Titulo.IndexOf("Firmware", StringComparison.OrdinalIgnoreCase) < 0)
                     .OrderByDescending(x => x.Fecha).ThenByDescending(x => x.Version);
                 foreach (var x in lista)
                 {
-                    if (!vistos.Add(x.Id)) continue;
-                    if (intentos++ >= IntentosPorDispositivo) return null;
-                    var carpeta = Path.Combine(_destino, x.Id);
-                    bool nuevo = !Directory.Exists(carpeta);
-                    if (nuevo)
-                    {
-                        progreso?.Invoke(d.Nombre + ": " + x.Titulo);
-                        if (!await Bajar(x, carpeta, d, s, ct).ConfigureAwait(false)) continue;
-                    }
-                    var infs = LeerInfs(carpeta);
-                    if (!Sirve(infs, d, s)) continue;
-                    _sesion.AddRange(infs);
-                    return new Descarga { Titulo = x.Titulo, Nuevo = nuevo };
+                    if (intentos >= IntentosPorDispositivo || fichas >= FichasPorDispositivo) break;
+                    var archivos = await Archivos(x, ct).ConfigureAwait(false);
+                    if (archivos.Count == 0) continue;
+                    var nombre = Path.GetFileNameWithoutExtension(archivos[0].Url).Split('_')[0];
+                    if (!vistos.Add(nombre)) continue;
+                    var o = new Opcion { Resultado = x, Archivos = archivos, Carpeta = Path.Combine(_destino, Rutas.Limpiar(nombre)) };
+                    // La ficha dice arquitectura e IDs: evita bajar cientos de MB para descartarlos.
+                    fichas++;
+                    var ficha = await Pagina(() => new HttpRequestMessage(HttpMethod.Get, Sitio + "ScopedViewInline.aspx?updateid=" + x.Id), ct).ConfigureAwait(false);
+                    if (!FichaSirve(ficha, d, s, false)) { if (d.SoloChip && FichaSirve(ficha, d, s, true)) reservas.Add(o); continue; }
+                    intentos++;
+                    var r = await Probar(o, d, s, false, progreso, ct).ConfigureAwait(false);
+                    if (r != null) return r;
                 }
+            }
+            foreach (var o in reservas.Take(IntentosPorDispositivo))
+            {
+                var r = await Probar(o, d, s, true, progreso, ct).ConfigureAwait(false);
+                if (r != null) return r;
             }
             return null;
         }
+
+        sealed class Opcion { public ResultadoCatalogo Resultado; public List<ArchivoCatalogo> Archivos; public string Carpeta; }
+
+        async Task<Descarga> Probar(Opcion o, Dispositivo d, SistemaInfo s, bool variantes, Action<string> progreso, CancellationToken ct)
+        {
+            bool nuevo = !Directory.Exists(o.Carpeta);
+            if (nuevo)
+            {
+                progreso?.Invoke(d.Nombre + ": " + o.Resultado.Titulo);
+                if (!await Bajar(o, d, s, variantes, ct).ConfigureAwait(false)) return null;
+            }
+            var infs = LeerInfs(o.Carpeta);
+            if (!Sirve(infs, d, s, variantes)) return null;
+            _sesion.AddRange(infs);
+            return new Descarga { Titulo = o.Resultado.Titulo, Nuevo = nuevo };
+        }
+
+        async Task<List<ArchivoCatalogo>> Archivos(ResultadoCatalogo x, CancellationToken ct) =>
+            LeerArchivos(await Pagina(() => new HttpRequestMessage(HttpMethod.Post, Sitio + "DownloadDialog.aspx")
+            {
+                Content = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("updateIDs", "[{\"size\":0,\"languages\":\"\",\"uidInfo\":\"" + x.Id + "\",\"updateID\":\"" + x.Id + "\"}]") })
+            }, ct).ConfigureAwait(false));
 
         static bool SirvePara(string productos, SistemaInfo s) =>
             productos.IndexOf(s.TipoProducto == 1 ? "Windows 10" : "Server", StringComparison.OrdinalIgnoreCase) >= 0 ||
             (s.Version.Build >= 22000 && productos.IndexOf("Windows 11", StringComparison.OrdinalIgnoreCase) >= 0);
 
-        async Task<bool> Bajar(ResultadoCatalogo x, string carpeta, Dispositivo d, SistemaInfo s, CancellationToken ct)
+        async Task<bool> Bajar(Opcion o, Dispositivo d, SistemaInfo s, bool variantes, CancellationToken ct)
         {
+            var x = o.Resultado; var archivos = o.Archivos; var carpeta = o.Carpeta;
             var tmp = carpeta + ".tmp";
             if (Directory.Exists(tmp)) Directory.Delete(tmp, true);
             Directory.CreateDirectory(tmp);
             try
             {
-                List<string> urls;
-                var cuerpo = new FormUrlEncodedContent(new[] { new KeyValuePair<string, string>("updateIDs", "[{\"size\":0,\"languages\":\"\",\"uidInfo\":\"" + x.Id + "\",\"updateID\":\"" + x.Id + "\"}]") });
-                using (var r = await _http.PostAsync(Sitio + "DownloadDialog.aspx", cuerpo, ct).ConfigureAwait(false))
-                { r.EnsureSuccessStatusCode(); urls = LeerUrls(await r.Content.ReadAsStringAsync().ConfigureAwait(false)); }
-                urls = urls.Where(u => u.EndsWith(".cab", StringComparison.OrdinalIgnoreCase)).ToList();
-                if (urls.Count == 0) return false;
-                foreach (var u in urls)
+                foreach (var a in archivos)
                 {
                     var cab = Path.Combine(tmp, "paquete.cab");
-                    await Archivo(_http, Regex.Replace(u, "^http:", "https:"), cab, null, ct).ConfigureAwait(false);
-                    var sha = Regex.Match(u, "_([0-9a-f]{40})\\.cab$", RegexOptions.IgnoreCase);
-                    if (sha.Success && !Huella(cab).Equals(sha.Groups[1].Value, StringComparison.OrdinalIgnoreCase)) throw new IOException("La descarga llegó dañada: " + x.Titulo);
+                    await Archivo(_http, a.Url, cab, null, ct).ConfigureAwait(false);
+                    if (a.Sha256.Length > 0 && Huella(cab) != a.Sha256) throw new IOException("La descarga llegó dañada: " + x.Titulo);
                     _expandir(cab, tmp);
                     File.Delete(cab);
                 }
                 // El catálogo mezcla arquitecturas y versiones: el .inf es quien dice si sirve.
-                if (!Sirve(LeerInfs(tmp), d, s)) return false;
-                File.WriteAllLines(Path.Combine(tmp, "origen.txt"), new[] { x.Titulo, "Versión " + x.Version, "Publicado " + x.Fecha.ToString("yyyy-MM-dd"), x.Productos }.Concat(urls));
+                if (!Sirve(LeerInfs(tmp), d, s, variantes)) return false;
+                File.WriteAllLines(Path.Combine(tmp, "origen.txt"), new[] { x.Titulo, "Versión " + x.Version, "Publicado " + x.Fecha.ToString("yyyy-MM-dd"), x.Productos }.Concat(archivos.Select(a => a.Url)));
                 Directory.Move(tmp, carpeta);
                 return true;
             }
             finally { if (Directory.Exists(tmp)) Directory.Delete(tmp, true); }
         }
 
-        static List<PaqueteInf> LeerInfs(string carpeta) =>
-            Directory.GetFiles(carpeta, "*.inf", SearchOption.AllDirectories).Select(LectorInf.Leer).Where(p => p != null).ToList();
-
-        static bool Sirve(IEnumerable<PaqueteInf> infs, Dispositivo d, SistemaInfo s)
+        public static bool FichaSirve(string html, Dispositivo d, SistemaInfo s, bool variantes)
         {
-            var ids = new HashSet<string>(d.HardwareIds.Concat(Consultas(d)), StringComparer.OrdinalIgnoreCase);
-            return infs.Any(p => p.TieneCatalogo && !p.EsFirmware && !p.EsExtension && p.EntradasPara(s).Any(e => ids.Contains(e.HardwareId) || e.Compatibles.Any(ids.Contains)));
+            var arq = Regex.Match(html, @"archDiv""[^>]*>(.*?)</div>", RegexOptions.Singleline | RegexOptions.IgnoreCase).Groups[1].Value;
+            if (arq.Length > 0 && Regex.IsMatch(arq, "AMD64|ARM64|X86", RegexOptions.IgnoreCase) && arq.IndexOf(s.Arquitectura, StringComparison.OrdinalIgnoreCase) < 0) return false;
+            var ids = Regex.Matches(html, @">\s*([a-z0-9_]+\\[^<\s]+)\s*<", RegexOptions.IgnoreCase).Cast<Match>().Select(m => WebUtility.HtmlDecode(m.Groups[1].Value)).ToList();
+            return ids.Count == 0 || ids.Any(Calce(d, variantes));
         }
 
-        static string Huella(string f) { using (var h = SHA1.Create()) using (var a = File.OpenRead(f)) return BitConverter.ToString(h.ComputeHash(a)).Replace("-", ""); }
+        static List<PaqueteInf> LeerInfs(string carpeta) =>
+            Directory.GetFiles(carpeta, "*", SearchOption.AllDirectories).Where(f => f.EndsWith(".inf", StringComparison.OrdinalIgnoreCase)).Select(LectorInf.Leer).Where(p => p != null).ToList();
+
+        static bool Sirve(IEnumerable<PaqueteInf> infs, Dispositivo d, SistemaInfo s, bool variantes)
+        {
+            var calza = Calce(d, variantes);
+            return infs.Any(p => p.TieneCatalogo && !p.EsFirmware && !p.EsExtension && p.EntradasPara(s).Any(e => calza(e.HardwareId) || e.Compatibles.Any(calza)));
+        }
+
+        static Func<string, bool> Calce(Dispositivo d, bool variantes)
+        {
+            var ids = new HashSet<string>(d.HardwareIds.Concat(Consultas(d)), StringComparer.OrdinalIgnoreCase);
+            // "&REV_" es la revisión del mismo chip; "&SUBSYS_" ya es la variante de una marca.
+            return i => ids.Contains(i) || (d.SoloChip && i.StartsWith(d.HardwareIds[0] + (variantes ? "&" : "&REV_"), StringComparison.OrdinalIgnoreCase));
+        }
+
+        static string Huella(string f) { using (var h = SHA256.Create()) using (var a = File.OpenRead(f)) return Convert.ToBase64String(h.ComputeHash(a)); }
 
         public static async Task Archivo(HttpClient http, string url, string destino, Action<long, long> progreso, CancellationToken ct)
         {

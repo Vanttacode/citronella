@@ -24,6 +24,8 @@ namespace Citronella.Nucleo
         public int CodigoError;
         public string VersionActual = "", ProveedorActual = "", InfActual = "";
         public DateTime? FechaActual;
+        /// <summary>No es un dispositivo leído, sino un chip de la biblioteca base.</summary>
+        public bool SoloChip;
     }
 
     public enum Estado { FaltaDriver, ConError, Generico, Actualizable, Correcto, Deshabilitado, ReinicioPendiente }

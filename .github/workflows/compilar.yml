@@ -42,7 +42,11 @@ jobs:
           $b.Save("$PWD\ventana.png")
           Get-Content dist\Registros\*.log -Encoding utf8 -Tail 3
           Stop-Process $p
+      - name: Instalar un driver de verdad
+        shell: pwsh
+        run: pruebas\instalacion-real.ps1
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: Citronella-sin-firmar
           path: |

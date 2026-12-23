@@ -91,7 +91,8 @@ namespace Citronella.Nucleo
         public static PaqueteInf Leer(string ruta)
         {
             var info = new FileInfo(ruta);
-            var p = Interpretar(Decodificar(File.ReadAllBytes(ruta)), nombre => File.Exists(Path.Combine(info.DirectoryName, nombre)));
+            var vecinos = new Lazy<HashSet<string>>(() => new HashSet<string>(Directory.GetFiles(info.DirectoryName, "*").Select(Path.GetFileName), StringComparer.OrdinalIgnoreCase));
+            var p = Interpretar(Decodificar(File.ReadAllBytes(ruta)), nombre => vecinos.Value.Contains(nombre));
             if (p == null) return null;
             p.Ruta = ruta; p.Tamano = info.Length; p.Modificado = info.LastWriteTimeUtc.Ticks;
             return p;

@@ -221,6 +221,8 @@ namespace Citronella.Nucleo
         {
             // Solo con hardware ID exacto: un compatible ID podría cambiar un driver bueno por uno genérico.
             if (c.Rango >= 0x1000 || !d.FechaActual.HasValue) return false;
+            // Los componentes propios de Windows los mantiene Windows Update.
+            if (c.Paquete.Proveedor.Equals("Microsoft", StringComparison.OrdinalIgnoreCase)) return false;
             var actual = Versiones.Leer(d.VersionActual);
             if (actual != null && actual == c.Paquete.Version) return false;
             int f = c.Paquete.Fecha.Date.CompareTo(d.FechaActual.Value.Date);

@@ -1,0 +1,50 @@
+name: Compilar y probar en Windows
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas del motor
+        run: dotnet test pruebas/Citronella.Pruebas -nologo
+      - name: Compilar
+        run: dotnet build src/Citronella -c Release -o dist -nologo
+      - name: Escanear y respaldar este Windows
+        shell: pwsh
+        run: |
+          function Citronella($orden) {
+            $p = Start-Process dist\Citronella.exe $orden -Wait -PassThru -NoNewWindow
+            "Citronella $orden termino con codigo $($p.ExitCode)"
+            if ($p.ExitCode -eq 2) { throw "Citronella $orden fallo" }
+          }
+          Citronella /respaldar
+          Citronella /escanear
+          Get-ChildItem dist\Respaldos -Directory | % { $_.Name; (Get-ChildItem $_.FullName -Directory).Name | select -First 40 }
+          Get-Content dist\Registros\*.log -Encoding utf8
+      - name: Abrir la ventana
+        shell: pwsh
+        run: |
+          $p = Start-Process dist\Citronella.exe -PassThru
+          Start-Sleep 25
+          $p.Refresh()
+          if ($p.HasExited) { throw "La ventana se cerro con codigo $($p.ExitCode)" }
+          "Ventana: '$($p.MainWindowTitle)' responde=$($p.Responding)"
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $r = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $b = New-Object Drawing.Bitmap $r.Width, $r.Height
+          [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size)
+          $b.Save("$PWD\ventana.png")
+          Get-Content dist\Registros\*.log -Encoding utf8 -Tail 3
+          Stop-Process $p
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Citronella-sin-firmar
+          path: |
+            dist/Citronella.exe
+            ventana.png

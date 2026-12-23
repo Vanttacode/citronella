@@ -1,0 +1,10 @@
+bin/
+obj/
+dist/
+*.pfx
+*.key
+*.idx
+/Drivers/
+/Respaldos/
+/Pendientes/
+/Registros/

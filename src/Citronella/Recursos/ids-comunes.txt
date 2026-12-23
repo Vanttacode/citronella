@@ -1,0 +1,313 @@
+# Hardware común de la biblioteca base. Formato: Categoría|Nombre|ID de hardware
+# Se puede ampliar con un archivo ids-extra.txt junto a Citronella.exe, con el mismo formato.
+Red|Realtek Ethernet|PCI\VEN_10EC&DEV_8168
+Red|Realtek Ethernet|PCI\VEN_10EC&DEV_8125
+Red|Realtek Ethernet|PCI\VEN_10EC&DEV_8126
+Red|Realtek Ethernet|PCI\VEN_10EC&DEV_8136
+Red|Realtek Ethernet USB|USB\VID_0BDA&PID_8152
+Red|Realtek Ethernet USB|USB\VID_0BDA&PID_8153
+Red|Realtek Ethernet USB|USB\VID_0BDA&PID_8156
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15FB
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15FC
+Red|Intel Ethernet|PCI\VEN_8086&DEV_0D4F
+Red|Intel Ethernet|PCI\VEN_8086&DEV_0D4E
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15B8
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15B7
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15BC
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15BB
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15BE
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15BD
+Red|Intel Ethernet|PCI\VEN_8086&DEV_156F
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1570
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15D7
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15D8
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1539
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1533
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15F3
+Red|Intel Ethernet|PCI\VEN_8086&DEV_125C
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1A1E
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1A1F
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1502
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1503
+Red|Intel Ethernet|PCI\VEN_8086&DEV_153A
+Red|Intel Ethernet|PCI\VEN_8086&DEV_153B
+Red|Intel Ethernet|PCI\VEN_8086&DEV_155A
+Red|Intel Ethernet|PCI\VEN_8086&DEV_1559
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15A2
+Red|Intel Ethernet|PCI\VEN_8086&DEV_15A3
+Red|Intel Ethernet|PCI\VEN_8086&DEV_550A
+Red|Intel Ethernet|PCI\VEN_8086&DEV_550B
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_E0B1
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_E0A1
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_E091
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_10A1
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_1091
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_1090
+Red|Killer / Atheros Ethernet|PCI\VEN_1969&DEV_1083
+Red|Broadcom Ethernet|PCI\VEN_14E4&DEV_1686
+Red|Broadcom Ethernet|PCI\VEN_14E4&DEV_1657
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_08B1
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_095A
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_24F3
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_24FD
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_24FB
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_2526
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_9DF0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_A370
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_31DC
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_02F0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_06F0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_A0F0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_43F0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_4DF0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_2723
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_2725
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_51F0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_51F1
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_54F0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_7A70
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_7AF0
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_7E40
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_7740
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_272B
+Red|Intel Wi-Fi|PCI\VEN_8086&DEV_A840
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_8179
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_B723
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_D723
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_8821
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_C821
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_B822
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_C822
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_8852
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_B852
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_C852
+Red|Realtek Wi-Fi|PCI\VEN_10EC&DEV_8922
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_7961
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_0608
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_7922
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_0616
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_7925
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_7902
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_7663
+Red|MediaTek Wi-Fi|PCI\VEN_14C3&DEV_7630
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_168C&DEV_002B
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_168C&DEV_0032
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_168C&DEV_0034
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_168C&DEV_0036
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_168C&DEV_0042
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_168C&DEV_003E
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_17CB&DEV_1103
+Red|Qualcomm Atheros Wi-Fi|PCI\VEN_17CB&DEV_1107
+Red|Broadcom Wi-Fi|PCI\VEN_14E4&DEV_4365
+Red|Broadcom Wi-Fi|PCI\VEN_14E4&DEV_43A0
+Red|Broadcom Wi-Fi|PCI\VEN_14E4&DEV_43B1
+Red|Broadcom Wi-Fi|PCI\VEN_14E4&DEV_4727
+Red|Broadcom Wi-Fi|PCI\VEN_14E4&DEV_43A3
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0A2A
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0A2B
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0AAA
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0025
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0026
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0029
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0032
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0033
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0036
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0037
+Bluetooth|Intel Bluetooth|USB\VID_8087&PID_0038
+Bluetooth|Realtek Bluetooth|USB\VID_0BDA&PID_8771
+Bluetooth|Realtek Bluetooth|USB\VID_0BDA&PID_B00A
+Bluetooth|Realtek Bluetooth|USB\VID_0BDA&PID_C821
+Bluetooth|Realtek Bluetooth|USB\VID_0BDA&PID_C822
+Bluetooth|Realtek Bluetooth|USB\VID_0BDA&PID_B023
+Bluetooth|MediaTek Bluetooth|USB\VID_0E8D&PID_0608
+Almacenamiento|Intel VMD / Optane|PCI\VEN_8086&DEV_9A0B
+Almacenamiento|Intel VMD / Optane|PCI\VEN_8086&DEV_467F
+Almacenamiento|Intel VMD / Optane|PCI\VEN_8086&DEV_A77F
+Almacenamiento|Intel VMD / Optane|PCI\VEN_8086&DEV_7D0B
+Almacenamiento|Intel VMD / Optane|PCI\VEN_8086&DEV_AD0B
+Almacenamiento|Intel RST RAID|PCI\VEN_8086&DEV_282A
+Almacenamiento|Intel RST RAID|PCI\VEN_8086&DEV_2822
+Almacenamiento|Intel RST RAID|PCI\VEN_8086&DEV_2826
+Chipset|Intel ME|PCI\VEN_8086&DEV_A0E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_51E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_7AE8
+Chipset|Intel ME|PCI\VEN_8086&DEV_02E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_06E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_9D3A
+Chipset|Intel ME|PCI\VEN_8086&DEV_A360
+Chipset|Intel ME|PCI\VEN_8086&DEV_43E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_9DE0
+Chipset|Intel ME|PCI\VEN_8086&DEV_A13A
+Chipset|Intel ME|PCI\VEN_8086&DEV_A2BA
+Chipset|Intel ME|PCI\VEN_8086&DEV_34E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_4DE0
+Chipset|Intel ME|PCI\VEN_8086&DEV_54E0
+Chipset|Intel ME|PCI\VEN_8086&DEV_7E70
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_51E8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_A0E8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_9D60
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_02E8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_06E8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_9DE8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_A368
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_A160
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_34E8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_54E8
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_7E78
+Chipset|Intel Serial IO|PCI\VEN_8086&DEV_4DE8
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_A0A3
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_51A3
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_02A3
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_06A3
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_9D23
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_A323
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_7AA3
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_43A3
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_A123
+Chipset|Intel SMBus|PCI\VEN_8086&DEV_A2A3
+Chipset|Intel GPIO|ACPI\INT344B
+Chipset|Intel GPIO|ACPI\INT34BB
+Chipset|Intel GPIO|ACPI\INT34C5
+Chipset|Intel GPIO|ACPI\INTC1055
+Chipset|Intel GPIO|ACPI\INTC1056
+Chipset|Intel GPIO|ACPI\INTC1083
+Chipset|Intel Dynamic Tuning|PCI\VEN_8086&DEV_1903
+Chipset|Intel Dynamic Tuning|PCI\VEN_8086&DEV_9A03
+Chipset|Intel Dynamic Tuning|PCI\VEN_8086&DEV_461D
+Chipset|Intel Dynamic Tuning|PCI\VEN_8086&DEV_A71D
+Chipset|Intel Dynamic Tuning|PCI\VEN_8086&DEV_7D03
+Chipset|AMD PSP|PCI\VEN_1022&DEV_15DF
+Chipset|AMD PSP|PCI\VEN_1022&DEV_1486
+Chipset|AMD PSP|PCI\VEN_1022&DEV_1456
+Chipset|AMD PSP|PCI\VEN_1022&DEV_1649
+Chipset|AMD PSP|PCI\VEN_1022&DEV_15C7
+Chipset|AMD I2C / GPIO|ACPI\AMDI0010
+Chipset|AMD I2C / GPIO|ACPI\AMDI0030
+Chipset|AMD I2C / GPIO|ACPI\AMDIF030
+Chipset|AMD SMBus|PCI\VEN_1022&DEV_790B
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5227
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5229
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_522A
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5249
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_525A
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5260
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5261
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5264
+Chipset|Lector de tarjetas Realtek|PCI\VEN_10EC&DEV_5287
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0225
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0230
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0235
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0236
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0245
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0255
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0256
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0257
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0269
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0274
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0282
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0283
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0285
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0287
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0289
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0294
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0295
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0298
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0299
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0300
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0623
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0662
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0671
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0887
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0892
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0897
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0B00
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_1200
+Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_1220
+Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_1F86
+Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_1F87
+Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_50F4
+Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_5098
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_9D71
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_9DC8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_02C8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_06C8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_A0C8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_51C8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_34C8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_54C8
+Audio|Intel Smart Sound|PCI\VEN_8086&DEV_7E28
+Video|Intel Graphics|PCI\VEN_8086&DEV_0412
+Video|Intel Graphics|PCI\VEN_8086&DEV_0A16
+Video|Intel Graphics|PCI\VEN_8086&DEV_1616
+Video|Intel Graphics|PCI\VEN_8086&DEV_1912
+Video|Intel Graphics|PCI\VEN_8086&DEV_1916
+Video|Intel Graphics|PCI\VEN_8086&DEV_5912
+Video|Intel Graphics|PCI\VEN_8086&DEV_5916
+Video|Intel Graphics|PCI\VEN_8086&DEV_5917
+Video|Intel Graphics|PCI\VEN_8086&DEV_5A85
+Video|Intel Graphics|PCI\VEN_8086&DEV_3185
+Video|Intel Graphics|PCI\VEN_8086&DEV_3E92
+Video|Intel Graphics|PCI\VEN_8086&DEV_3E9B
+Video|Intel Graphics|PCI\VEN_8086&DEV_3EA0
+Video|Intel Graphics|PCI\VEN_8086&DEV_9B41
+Video|Intel Graphics|PCI\VEN_8086&DEV_9BC5
+Video|Intel Graphics|PCI\VEN_8086&DEV_9BC8
+Video|Intel Graphics|PCI\VEN_8086&DEV_8A52
+Video|Intel Graphics|PCI\VEN_8086&DEV_8A56
+Video|Intel Graphics|PCI\VEN_8086&DEV_4E55
+Video|Intel Graphics|PCI\VEN_8086&DEV_9A49
+Video|Intel Graphics|PCI\VEN_8086&DEV_46A6
+Video|Intel Graphics|PCI\VEN_8086&DEV_4680
+Video|Intel Graphics|PCI\VEN_8086&DEV_4692
+Video|Intel Graphics|PCI\VEN_8086&DEV_46D1
+Video|Intel Graphics|PCI\VEN_8086&DEV_A7A0
+Video|Intel Graphics|PCI\VEN_8086&DEV_A780
+Video|Intel Graphics|PCI\VEN_8086&DEV_7D55
+Video|Intel Graphics|PCI\VEN_8086&DEV_64A0
+Video|Intel Graphics|PCI\VEN_8086&DEV_56A0
+Video|Intel Graphics|PCI\VEN_8086&DEV_E20B
+Video|AMD Radeon|PCI\VEN_1002&DEV_15D8
+Video|AMD Radeon|PCI\VEN_1002&DEV_15DD
+Video|AMD Radeon|PCI\VEN_1002&DEV_1636
+Video|AMD Radeon|PCI\VEN_1002&DEV_1638
+Video|AMD Radeon|PCI\VEN_1002&DEV_164C
+Video|AMD Radeon|PCI\VEN_1002&DEV_15E7
+Video|AMD Radeon|PCI\VEN_1002&DEV_1681
+Video|AMD Radeon|PCI\VEN_1002&DEV_15BF
+Video|AMD Radeon|PCI\VEN_1002&DEV_1900
+Video|AMD Radeon|PCI\VEN_1002&DEV_150E
+Video|AMD Radeon|PCI\VEN_1002&DEV_164E
+Video|AMD Radeon|PCI\VEN_1002&DEV_67DF
+Video|AMD Radeon|PCI\VEN_1002&DEV_699F
+Video|AMD Radeon|PCI\VEN_1002&DEV_73FF
+Video|AMD Radeon|PCI\VEN_1002&DEV_743F
+Video|AMD Radeon|PCI\VEN_1002&DEV_7480
+Video|AMD Radeon|PCI\VEN_1002&DEV_747E
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1287
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1380
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1C03
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1C81
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1C82
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1D01
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1D10
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1D13
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1F03
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1F08
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1F82
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_1F99
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2184
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2187
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_21C4
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2503
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2504
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2507
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2520
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_25A2
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2786
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2803
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2882
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_28A1
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_28E0
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2D04
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2D05
+Video|NVIDIA GeForce|PCI\VEN_10DE&DEV_2F04

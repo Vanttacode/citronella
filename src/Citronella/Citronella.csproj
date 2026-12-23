@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <!-- .NET Framework 4.6.2: ya viene en Windows 10 1607+ y 11, así el .exe funciona sin instalar nada. -->
+    <TargetFramework>net462</TargetFramework>
+    <RootNamespace>Citronella</RootNamespace>
+    <AssemblyName>Citronella</AssemblyName>
+    <Version>1.0.0</Version>
+    <Product>Citronella</Product>
+    <AssemblyTitle>Citronella - Instalador de drivers offline</AssemblyTitle>
+    <Company>Citronella</Company>
+    <LangVersion>latest</LangVersion>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Recursos/citronella.ico</ApplicationIcon>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.IO.Compression.FileSystem" />
+    <EmbeddedResource Include="Recursos/ids-comunes.txt" LogicalName="ids-comunes.txt" />
+    <EmbeddedResource Include="Recursos/citronella.ico" LogicalName="citronella.ico" />
+    <EmbeddedResource Include="Recursos/logo.png" LogicalName="logo.png" />
+  </ItemGroup>
+</Project>

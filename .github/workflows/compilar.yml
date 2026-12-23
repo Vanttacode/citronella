@@ -42,6 +42,9 @@ jobs:
           $b.Save("$PWD\ventana.png")
           Get-Content dist\Registros\*.log -Encoding utf8 -Tail 3
           Stop-Process $p
+      - name: Abrir un .cab con expand.exe
+        shell: powershell
+        run: pruebas\importar-cab.ps1
       - name: Instalar un driver de verdad
         shell: pwsh
         run: pruebas\instalacion-real.ps1

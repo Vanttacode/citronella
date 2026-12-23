@@ -129,7 +129,7 @@ namespace Citronella.Interfaz
             foreach (var c in Descargador.IdsComunes(_base).Select(i => i.Categoria).Distinct()) _categorias.Add(Tema.Casilla(c, c != "Video"));
             var p = Pagina(Tema.Etiqueta("Biblioteca del pendrive", 18, null, true), _resumenBiblioteca,
                 titulo("Biblioteca base"),
-                texto("Descarga desde el catálogo oficial de Microsoft los drivers más recientes para el hardware más común, en Windows 10 y 11 de 64 bits. Requiere internet. Video es lo que más espacio ocupa."),
+                texto("Descarga desde el catálogo oficial de Microsoft los drivers más recientes para el hardware más común, en Windows 10 y 11 de 64 bits. Requiere internet y puede tardar varios minutos. Audio y video cambian según la marca del equipo; video ocupa decenas de GB."),
                 Fila(_categorias.ToArray()), Fila(Tema.Boton("Descargar o actualizar", async (s, e) => await DescargarBase(), true)),
                 titulo("Hardware pendiente"), _pendientes,
                 Fila(_bajarPendientes, Tema.Boton("Buscar para este equipo", async (s, e) => await DescargarEsteEquipo())),

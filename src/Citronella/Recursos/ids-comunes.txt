@@ -221,21 +221,7 @@ Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0887
 Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0892
 Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0897
 Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_0B00
-Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_1200
 Audio|Realtek Audio|HDAUDIO\FUNC_01&VEN_10EC&DEV_1220
-Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_1F86
-Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_1F87
-Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_50F4
-Audio|Conexant / Synaptics Audio|HDAUDIO\FUNC_01&VEN_14F1&DEV_5098
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_9D71
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_9DC8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_02C8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_06C8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_A0C8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_51C8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_34C8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_54C8
-Audio|Intel Smart Sound|PCI\VEN_8086&DEV_7E28
 Video|Intel Graphics|PCI\VEN_8086&DEV_0412
 Video|Intel Graphics|PCI\VEN_8086&DEV_0A16
 Video|Intel Graphics|PCI\VEN_8086&DEV_1616

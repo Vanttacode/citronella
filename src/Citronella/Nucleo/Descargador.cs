@@ -32,7 +32,13 @@ namespace Citronella.Nucleo
         public Task<InformeDescarga> Base(IEnumerable<IdComun> ids, Action<string, int, int> progreso, CancellationToken ct)
         {
             var destinos = new[] { SistemaInfo.Objetivo(26100), SistemaInfo.Objetivo(19045) };
-            return Descargar(ids.Select(i => new KeyValuePair<Dispositivo, SistemaInfo[]>(new Dispositivo { Nombre = i.Nombre + " " + i.Id.Substring(i.Id.IndexOf('\\') + 1), HardwareIds = new[] { i.Id }, SoloChip = true }, destinos)).ToList(), progreso, ct);
+            return Descargar(ids.Select(i => new KeyValuePair<Dispositivo, SistemaInfo[]>(new Dispositivo { Nombre = i.Nombre + " " + i.Id.Substring(i.Id.IndexOf('\\') + 1), HardwareIds = new[] { i.Id }, SoloChip = true, Clase = Clase(i.Categoria) }, destinos)).ToList(), progreso, ct);
+        }
+
+        /// <summary>Hay IDs repetidos entre productos: un Bluetooth de Acer usa el ID de un adaptador Ethernet de Realtek.</summary>
+        static string Clase(string categoria)
+        {
+            switch (categoria) { case "Red": return "Net"; case "Bluetooth": return "Bluetooth"; case "Video": return "Display"; default: return ""; }
         }
 
         public Task<InformeDescarga> Para(IEnumerable<Dispositivo> dispositivos, SistemaInfo s, Action<string, int, int> progreso, CancellationToken ct) =>
@@ -48,8 +54,8 @@ namespace Citronella.Nucleo
                 {
                     ct.ThrowIfCancellationRequested();
                     progreso?.Invoke(d.Nombre, i, lista.Count);
-                    // Un mismo paquete suele cubrir decenas de modelos.
-                    if (_catalogo.CubiertoEnEstaSesion(d, s)) { alguno = true; continue; }
+                    // Un mismo paquete suele cubrir decenas de modelos, y casi siempre Windows 10 y 11 a la vez.
+                    if (_catalogo.CubiertoEnEstaSesion(d, s, alguno)) { alguno = true; continue; }
                     try
                     {
                         var r = await _catalogo.DescargarMejor(d, s, t => progreso?.Invoke(t, i, lista.Count), ct).ConfigureAwait(false);

@@ -82,7 +82,7 @@ namespace Citronella.Nucleo
             if (!despues.TryGetValue(e.Dispositivo.Id, out d)) { r.Resultado = Resultado.Instalado; r.Detalle = "El dispositivo se volvió a detectar con otro identificador"; return r; }
             if (d.CodigoError == 14) { r.Resultado = Resultado.NecesitaReinicio; r.Detalle = "Se completa al reiniciar"; }
             else if (d.CodigoError != 0) r.Detalle = "Sigue con el error " + d.CodigoError;
-            else if (d.VersionActual != e.Dispositivo.VersionActual || d.InfActual != e.Dispositivo.InfActual || e.Dispositivo.CodigoError != 0) { r.Resultado = Resultado.Instalado; r.Detalle = "Versión " + d.VersionActual; }
+            else if (d.VersionActual != e.Dispositivo.VersionActual || d.InfActual != e.Dispositivo.InfActual || e.Dispositivo.CodigoError != 0) { r.Resultado = Resultado.Instalado; r.Detalle = "Versión " + (d.VersionActual.Length > 0 ? d.VersionActual : e.Mejor.Paquete.Version.ToString()); }
             else { r.Resultado = Resultado.SinCambios; r.Detalle = "Windows conservó el driver actual porque lo considera igual o mejor"; }
             return r;
         }

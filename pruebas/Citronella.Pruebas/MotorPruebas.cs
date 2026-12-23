@@ -112,6 +112,15 @@ D = ""Tarjeta %X""
     }
 
     [Fact]
+    public void Un_id_repetido_de_otra_clase_no_reemplaza_lo_que_funciona()
+    {
+        Poner("bt", Inf("01/01/2026", "2.0", Sec("NTamd64.10.0", Hw), clase: "Bluetooth"));
+        var d = Red(0); d.Clase = "Net"; d.VersionActual = "1.0.0.0"; d.FechaActual = new DateTime(2020, 1, 1);
+        Assert.Equal(Estado.Correcto, Evaluador.Evaluar(d, W11, Abrir()).Estado);
+        d.Clase = "Bluetooth"; Assert.Equal(Estado.Actualizable, Evaluador.Evaluar(d, W11, Abrir()).Estado);
+    }
+
+    [Fact]
     public void El_indice_guardado_da_lo_mismo_y_resiste_danos()
     {
         Poner("a", Inf("01/01/2026", "2.0", Sec("NTamd64.10.0", Hw, Gen)));
@@ -165,7 +174,7 @@ D = ""Tarjeta %X""
         Assert.Equal(new[] { Hw, Gen }, CatalogoMicrosoft.Consultas(Red()));
         Assert.Equal(new[] { @"ACPI\INT34C5" }, CatalogoMicrosoft.Consultas(new Dispositivo { HardwareIds = new[] { @"ACPI\INT34C5", @"*INT34C5" } }));
         var ids = Descargador.IdsComunes(_dir);
-        Assert.True(ids.Count > 250); Assert.All(ids, i => Assert.Single(CatalogoMicrosoft.Consultas(new Dispositivo { HardwareIds = new[] { i.Id } })));
+        Assert.True(ids.Count > 200); Assert.All(ids, i => Assert.Single(CatalogoMicrosoft.Consultas(new Dispositivo { HardwareIds = new[] { i.Id } })));
         Assert.Equal(ids.Count, ids.Select(i => i.Id).Distinct().Count());
     }
 }

@@ -202,6 +202,8 @@ namespace Citronella.Nucleo
         {
             var e = new Evaluacion { Dispositivo = d };
             var todos = b.Buscar(d, s);
+            // Si ya funciona, un driver de otra clase es un ID repetido entre productos distintos, no una actualización.
+            if (d.CodigoError == 0 && d.Clase.Length > 0) todos.RemoveAll(c => !c.Paquete.EsExtension && !c.Paquete.Clase.Equals(d.Clase, StringComparison.OrdinalIgnoreCase));
             e.Mejor = todos.FirstOrDefault(c => !c.Paquete.EsExtension);
             if (e.Mejor != null)
                 e.Extensiones = todos.Where(c => c.Paquete.EsExtension && c.Paquete.Proveedor.Equals(e.Mejor.Paquete.Proveedor, StringComparison.OrdinalIgnoreCase))

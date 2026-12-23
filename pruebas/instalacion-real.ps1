@@ -36,10 +36,12 @@ $hwid = ($linea -replace '^[^,]+,\s*', '' -split '[,;\s]')[0]
 # Se borra de Windows para que solo exista en la biblioteca de Citronella.
 $oem = (Get-WindowsDriver -Online | Where-Object { $_.OriginalFileName -like '*\mux_mp.inf' }).Driver
 "Quitando $oem"; pnputil /delete-driver $oem /uninstall /force
-[Raiz]::Crear('CITRONELLA', $hwid, '4d36e972-e325-11ce-bfc1-08002be10318')
-Start-Sleep 3
+# Sin clase, como cualquier hardware que Windows todavía no reconoce.
+[Raiz]::Crear('CITRONELLA', $hwid, '00000000-0000-0000-0000-000000000000')
+pnputil /scan-devices
 $ver = { Get-CimInstance Win32_PnPEntity | Where-Object { $_.HardwareID -contains $hwid } | Select-Object Name, DeviceID, ConfigManagerErrorCode, Service }
-$antes = & $ver; $antes | Format-List
+for ($i = 0; $i -lt 10; $i++) { $antes = & $ver; if ($antes.ConfigManagerErrorCode) { break }; Start-Sleep 3 }
+$antes | Format-List
 if (-not $antes) { throw 'No se creó el dispositivo de prueba' }
 if ($antes.ConfigManagerErrorCode -eq 0) { throw 'El dispositivo ya tenía driver: la prueba no sirve' }
 

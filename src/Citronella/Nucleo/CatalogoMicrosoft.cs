@@ -170,8 +170,17 @@ namespace Citronella.Nucleo
                 foreach (var a in archivos)
                 {
                     var cab = Path.Combine(tmp, "paquete.cab");
-                    await Archivo(_http, a.Url, cab, null, ct).ConfigureAwait(false);
-                    if (a.Sha256.Length > 0 && Huella(cab) != a.Sha256) throw new IOException("La descarga llegó dañada: " + x.Titulo);
+                    for (int i = 1; ; i++)
+                    {
+                        try
+                        {
+                            await Archivo(_http, a.Url, cab, ct).ConfigureAwait(false);
+                            if (a.Sha256.Length > 0 && Huella(cab) != a.Sha256) throw new IOException("La descarga llegó dañada: " + x.Titulo);
+                            break;
+                        }
+                        catch (Exception e) when (i < 3 && !ct.IsCancellationRequested && (e is HttpRequestException || e is IOException || e is OperationCanceledException)) { }
+                        await Task.Delay(TimeSpan.FromSeconds(4 * i), ct).ConfigureAwait(false);
+                    }
                     _expandir(cab, tmp);
                     File.Delete(cab);
                 }
@@ -210,7 +219,7 @@ namespace Citronella.Nucleo
 
         static string Huella(string f) { using (var h = SHA256.Create()) using (var a = File.OpenRead(f)) return Convert.ToBase64String(h.ComputeHash(a)); }
 
-        public static async Task Archivo(HttpClient http, string url, string destino, Action<long, long> progreso, CancellationToken ct)
+        static async Task Archivo(HttpClient http, string url, string destino, CancellationToken ct)
         {
             using (var r = await http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false))
             {
@@ -220,7 +229,7 @@ namespace Citronella.Nucleo
                 using (var s = File.Create(destino))
                 {
                     var b = new byte[1 << 17]; int n;
-                    while ((n = await e.ReadAsync(b, 0, b.Length, ct).ConfigureAwait(false)) > 0) { await s.WriteAsync(b, 0, n, ct).ConfigureAwait(false); hecho += n; progreso?.Invoke(hecho, total); }
+                    while ((n = await e.ReadAsync(b, 0, b.Length, ct).ConfigureAwait(false)) > 0) { await s.WriteAsync(b, 0, n, ct).ConfigureAwait(false); hecho += n; }
                 }
                 if (total >= 0 && hecho != total) throw new IOException("La descarga se cortó: " + url);
             }

@@ -20,9 +20,16 @@ Programa de pendrive para reparar computadores. Esta primera versión instala dr
 
 `ids-extra.txt`, junto al programa, agrega hardware a la biblioteca base con el formato `Categoría|Nombre|ID de hardware`.
 
+## Qué cubre la biblioteca base
+
+Son unos 300 chips comunes. Red, Bluetooth, chipset, almacenamiento y audio suman unos 2 GB; video ocupa decenas de GB. Ethernet, Bluetooth, chipset y almacenamiento suelen tener un driver genérico que sirve en cualquier marca. Muchos Wi-Fi, el audio y parte del video se publican por marca de equipo: si el del pendrive no calza, el dispositivo queda en **Pendientes** y se descarga el exacto.
+
+Los paquetes por modelo de Dell, HP o Lenovo se agregan ya extraídos, con **Agregar carpeta**.
+
 ## Decisiones de seguridad
 
 - Solo ofrece drivers con catálogo de firma; Windows valida esa firma al instalar.
+- Verifica la huella SHA-256 de cada descarga.
 - Nunca ofrece actualizaciones de firmware o BIOS.
 - Marca por sí solo lo que falta o falla. Las actualizaciones las elige el técnico.
 - El resultado se comprueba releyendo el dispositivo, no solo el código de `pnputil`.
@@ -37,5 +44,7 @@ Programa de pendrive para reparar computadores. Esta primera versión instala dr
 dotnet test pruebas/Citronella.Pruebas
 dotnet build src/Citronella -c Release -o dist
 ```
+
+En cada subida, GitHub Actions compila en Windows, abre la ventana e instala un driver real en un dispositivo de prueba.
 
 `herramientas/firmar.sh` firma el resultado con un certificado `.pfx`. Los certificados y claves nunca se guardan en el repositorio.
